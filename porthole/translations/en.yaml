@@ -1,0 +1,62 @@
+configuration:
+  token:
+    name: Token
+    description: Your Porthole token from https://porthole.pro/dashboard
+  region:
+    name: Relay region
+    description: >-
+      Region of the relay to connect to first. auto picks the closest one on
+      first start and remembers it. To move an existing home to another
+      region, use the dashboard.
+  relay:
+    name: Relay
+    description: Advanced. A fixed relay (host:port); leave empty to use the region.
+  app_url:
+    name: Control plane URL
+    description: >-
+      Advanced. Where the add-on registers its key, e.g.
+      https://app.example.com:8443 for a friends-mode server. Leave empty
+      for the built-in address.
+  acme_contact:
+    name: Certificate e-mail
+    description: Optional. Let's Encrypt sends certificate expiry warnings here.
+  forward_client_ip:
+    name: Pass visitor IP addresses to Home Assistant
+    description: >-
+      Adds X-Forwarded-For so Home Assistant sees real visitor addresses (for
+      IP bans and logs). Requires use_x_forwarded_for and trusted_proxies in
+      configuration.yaml; see the Documentation tab first.
+  target_tls:
+    name: Home Assistant uses HTTPS locally
+    description: >-
+      Turn on if configuration.yaml sets ssl_certificate, i.e. Home Assistant
+      itself only answers https://.
+  target_tls_verify:
+    name: Verify Home Assistant's local certificate
+    description: >-
+      Usually leave off: local certificates are issued for your public name
+      or self-signed, so they never match the internal address the add-on
+      connects to.
+  lockdown:
+    name: Lockdown mode
+    description: Only devices with a certificate issued by this add-on can connect. Strongly recommended.
+  lockdown_devices:
+    name: Lockdown devices
+    description: One name per device (letters, digits, - and _). Certificates appear in /share/porthole/devices. Remove a name to revoke it.
+  allow_networks:
+    name: Allowed networks
+    description: Optional. Only visitors from these IP ranges (CIDR, e.g. 192.0.2.0/24) can connect.
+  services:
+    name: Extra services
+    description: >-
+      Other web apps to reach through Porthole at
+      <name>--<your address>, e.g. name nodered, target
+      a0d7b954-nodered:1880. Your plan sets how many. Published only with
+      lockdown or an allow-list, or with public: true on the service (anyone
+      can then reach it; Porthole adds no login). See the Documentation tab.
+  write_diagnostics:
+    name: Write diagnostics
+    description: >-
+      Writes a support bundle (no token, keys, passwords or visitor
+      addresses) to /share/porthole/diagnostics.json after starting. Paste it
+      into "Report a problem" in the dashboard, then turn this off again.

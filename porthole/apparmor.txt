@@ -1,0 +1,78 @@
+# AppArmor profile for the Porthole add-on, loaded by the Supervisor
+# (https://developers.home-assistant.io/docs/add-ons/presentation#apparmor).
+#
+# The container runs as root, as Home Assistant add-ons conventionally do
+# (/data and /share are root-owned). This profile is what confines it: the
+# agent binary may use the network, read its options, keep its state in
+# /data and write device certificates to /share/porthole. Nothing else on
+# the filesystem, no other programs, no mounts, no raw sockets, no ptrace.
+#include <tunables/global>
+
+profile porthole flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  # Outbound QUIC/TCP to the relay, the local Home Assistant on the add-on
+  # network, the Supervisor API (notifications) and ACME. No raw/packet
+  # sockets.
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+  network unix stream,
+  network unix dgram,
+  network netlink raw,
+  deny network raw,
+  deny network packet,
+
+  # Signals from the container runtime (stop/restart) and to itself.
+  signal (receive),
+  signal (send) peer=@{profile_name},
+
+  # Root inside the container only needs ordinary file ownership handling on
+  # /data and /share (created by the Supervisor). Every other capability is
+  # denied by the absence of a rule.
+  capability chown,
+  capability dac_override,
+  capability fowner,
+
+  # The entrypoint, and `porthole-agent status` run via `docker exec`.
+  /usr/local/bin/porthole-agent rix,
+
+  # Name resolution and time zones (statically linked musl binary; TLS roots
+  # are compiled in, so no /etc/ssl access is needed).
+  /etc/resolv.conf r,
+  /etc/hosts r,
+  /etc/nsswitch.conf r,
+  /etc/localtime r,
+  /usr/share/zoneinfo/{,**} r,
+
+  # CPU count / memory limits for the async runtime.
+  @{PROC}/@{pid}/{cgroup,mountinfo,stat,status} r,
+  @{PROC}/sys/kernel/{hostname,osrelease} r,
+  /sys/fs/cgroup/{,**} r,
+  /sys/devices/system/cpu/{,**} r,
+
+  # Add-on options (written by the Supervisor) and state: certificates and
+  # account key, lockdown CA, status.json.
+  /data/ r,
+  /data/options.json r,
+  /data/** rwk,
+
+  # Lockdown mode: device certificates for the user to pick up (map share:rw).
+  /share/ r,
+  /share/porthole/ rw,
+  /share/porthole/** rw,
+
+  /tmp/ r,
+  /tmp/** rwk,
+
+  deny mount,
+  deny umount,
+  deny pivot_root,
+  deny ptrace,
+  deny capability sys_admin,
+  deny capability sys_module,
+  deny capability sys_ptrace,
+  deny capability net_raw,
+  deny @{PROC}/sys/kernel/{core_pattern,modprobe} w,
+}

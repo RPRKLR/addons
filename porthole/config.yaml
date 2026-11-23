@@ -1,0 +1,55 @@
+name: Porthole
+version: "0.1.2"
+slug: porthole
+description: Secure, end-to-end encrypted remote access to Home Assistant
+url: https://porthole.pro/docs
+arch:
+  - aarch64
+  - amd64
+image: ghcr.io/rprklr/addon-{arch}
+init: false
+startup: services
+boot: auto
+# Lets the add-on post a notification with its address (and what to fix if
+# the relay refuses it) through the Supervisor's Home Assistant API proxy.
+# Only persistent_notification.create is called; see DOCS.md, "Permissions".
+homeassistant_api: true
+# Confined by apparmor.txt (network, /data, /share/porthole only).
+apparmor: true
+# Lockdown mode writes device certificates to /share/porthole/devices so you
+# can copy them to your phone (Samba / File editor add-ons); diagnostics go
+# to /share/porthole/diagnostics.json.
+map:
+  - share:rw
+options:
+  token: ""
+  region: auto
+  forward_client_ip: false
+  target_tls: false
+  target_tls_verify: false
+  lockdown: false
+  lockdown_devices: []
+  allow_networks: []
+  write_diagnostics: false
+  services: []
+schema:
+  token: password
+  region: list(auto|eu|us)
+  relay: str?
+  app_url: str?
+  acme_contact: email?
+  forward_client_ip: bool
+  target_tls: bool
+  target_tls_verify: bool
+  lockdown: bool
+  lockdown_devices:
+    - match(^[A-Za-z0-9_-]{1,40}$)
+  allow_networks:
+    - str
+  write_diagnostics: bool
+  services:
+    - name: match(^[a-z0-9]{1,20}$)
+      target: str
+      tls: bool?
+      forward_client_ip: bool?
+      public: bool?
