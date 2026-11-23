@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+
+- Works with Home Assistant installs that serve on port 80: when port 8123
+  refuses, the add-on tries port 80 and keeps whichever answers.
+
 ## 0.1.2
 
 - Drops the 32-bit ARM (armv7) build: Home Assistant no longer supports it.
