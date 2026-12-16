@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.4
+
+- Registers with the dashboard's address on the usual HTTPS port
+  (`https://app.<domain>`) instead of port 8443, which some networks block.
+  Nothing to change on your side; the old address keeps working too.
+- Diagnostics count Home Assistant answering on port 80 as reachable (it
+  showed as a problem on installs that serve on port 80).
+- Reports its certificate again after every reconnect, so a lost report no
+  longer causes a false "someone obtained a certificate" warning.
+- With `forward_client_ip`, services only see the visitor's real address;
+  `X-Real-IP`, `Forwarded` and `X-Forwarded-For` sent by a visitor are dropped.
+- Lower memory use per visitor, and no endless reconnecting when two relays
+  redirect to each other.
+
 ## 0.1.3
 
 - Works with Home Assistant installs that serve on port 80: when port 8123

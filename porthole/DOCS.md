@@ -64,7 +64,7 @@ relay and is only meant for testing.
 
 Advanced; leave it empty. Where the add-on registers its key (see "The
 add-on's key"), when it is not the built-in address. A port is allowed: a
-small "friends mode" server serves it at `https://app.<its domain>:8443`.
+small "friends mode" server serves it at `https://app.<its domain>`.
 
 ### Pass visitor IP addresses to Home Assistant (`forward_client_ip`)
 
@@ -105,7 +105,8 @@ that Home Assistant itself only speaks `https://`. Works with or without
 ### Verify Home Assistant's local certificate (`target_tls_verify`)
 
 Leave this off unless you know you need it. The add-on reaches Home
-Assistant at `homeassistant:8123` over the internal add-on network, and
+Assistant at `homeassistant:8123` (port 80 on newer installs; the add-on
+finds out by itself) over the internal add-on network, and
 local certificates are issued for your public name (e.g. DuckDNS) or are
 self-signed, so verification would always fail. The connection is still
 encrypted and never leaves the host. Only takes effect with `target_tls`.
@@ -331,8 +332,9 @@ diagnostics` prints the same bundle.
 - **No notification appears** — the add-on retries until Home Assistant has
   started; check the add-on log for "could not create Home Assistant
   notification".
-- **Timeouts connecting to the relay** — your network blocks outbound UDP
-  port 443. Please contact support.
+- **Timeouts connecting to the relay** — the add-on falls back to TCP when
+  UDP is blocked, so a timeout means outbound TCP port 443 is unreachable
+  too (firewall or proxy), or the relay is down. Please contact support.
 
 ## Lockdown mode (recommended)
 

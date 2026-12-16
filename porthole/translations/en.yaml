@@ -15,7 +15,7 @@ configuration:
     name: Control plane URL
     description: >-
       Advanced. Where the add-on registers its key, e.g.
-      https://app.example.com:8443 for a friends-mode server. Leave empty
+      https://app.example.com for a friends-mode server. Leave empty
       for the built-in address.
   acme_contact:
     name: Certificate e-mail
