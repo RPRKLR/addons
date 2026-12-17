@@ -1,5 +1,5 @@
 name: Porthole
-version: "0.1.5"
+version: "0.1.6"
 slug: porthole
 description: Secure, end-to-end encrypted remote access to Home Assistant
 url: https://porthole.pro/docs
@@ -11,8 +11,9 @@ init: false
 startup: services
 boot: auto
 # Lets the add-on post a notification with its address (and what to fix if
-# the relay refuses it) through the Supervisor's Home Assistant API proxy.
-# Only persistent_notification.create is called; see DOCS.md, "Permissions".
+# the relay refuses it) through the Supervisor's Home Assistant API proxy,
+# and, once a voice assistant is linked, forward its requests. The exact
+# calls are listed in DOCS.md, "Permissions".
 homeassistant_api: true
 # Confined by apparmor.txt (network, /data, /share/porthole only).
 apparmor: true

@@ -70,9 +70,12 @@ small "friends mode" server serves it at `https://app.<its domain>`.
 
 Off by default: Home Assistant then sees every visitor as coming from the
 add-on, so its login log and IP ban (`ip_ban_enabled`) act on the add-on's
-address instead of the visitor's.
+address instead of the visitor's. Either way the add-on drops any
+`X-Forwarded-For`, `X-Forwarded-Proto`, `X-Forwarded-Host`, `Forwarded` and
+`X-Real-IP` a visitor sends, so a visitor cannot pose as another address
+even when Home Assistant trusts the add-on as a proxy.
 
-When on, the add-on proxies HTTP itself and adds the standard
+When on, the add-on adds the standard
 `X-Forwarded-For` (visitor address), `X-Forwarded-Proto: https` and
 `X-Forwarded-Host` headers. Home Assistant answers **400 Bad Request** to
 forwarded headers from a proxy it does not trust, so **first** add this to
@@ -142,9 +145,10 @@ services:
   (`192.168.1.20:3000`).
 - `tls` (optional, default off): the service itself only answers `https://`.
   Its certificate is not checked (it never matches the internal name).
-- `forward_client_ip` (optional, default off): speak HTTP to the service
-  and add `X-Forwarded-For`/`-Proto`/`-Host`. Off: bytes are passed through
-  untouched, which works with anything (WebSockets included).
+- `forward_client_ip` (optional, default off): add
+  `X-Forwarded-For`/`-Proto`/`-Host`. Off: the service sees the add-on as
+  the client. Either way, such headers sent by a visitor are dropped.
+  Services must speak HTTP (WebSockets included).
 - `public` (optional, default off): publish the service even though the
   home has neither lockdown mode nor an allow-list. **Read "Services and
   security" below first.**

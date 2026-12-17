@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.6
+
+- Visitors can no longer pass their own `X-Forwarded-For`, `Forwarded` or
+  `X-Real-IP` to Home Assistant or a service when `forward_client_ip` is
+  off. With `trusted_proxies` covering the add-on network, Home Assistant
+  believed them, so a visitor could dodge an IP ban or pose as a trusted
+  network. The add-on now always proxies HTTP and drops these headers;
+  Home Assistant still sees the add-on as the client.
+  Extra services must therefore speak HTTP (all common ones do: Node-RED,
+  Zigbee2MQTT, ESPHome, Grafana, ...).
+- Adding or removing a service no longer takes your address offline until
+  Let's Encrypt issues the new certificate: the previous one is served
+  meanwhile.
+- If the remembered relay never answers (10 attempts in a row since the
+  add-on started), the add-on measures the regions again instead of
+  retrying it forever.
+
 ## 0.1.5
 
 - No changes to the add-on: this release updates the Porthole server.
