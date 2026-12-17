@@ -1,5 +1,5 @@
 name: Porthole
-version: "0.1.4"
+version: "0.1.5"
 slug: porthole
 description: Secure, end-to-end encrypted remote access to Home Assistant
 url: https://porthole.pro/docs

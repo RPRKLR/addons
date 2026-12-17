@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+- No changes to the add-on: this release updates the Porthole server.
+
 ## 0.1.4
 
 - Registers with the dashboard's address on the usual HTTPS port
